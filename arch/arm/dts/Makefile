@@ -1184,6 +1184,7 @@ dtb-$(CONFIG_ZWRT_BOARD_T60G) += zx279131-ruijie-t60g-uboot.dtb
 dtb-$(CONFIG_TARGET_ZTE_ZX27913X) += zx279133-zte-g7615av5-uboot.dtb
 dtb-$(CONFIG_TARGET_ZTE_ZX27913X) += zx279133-zte-g7615v2-uboot.dtb
 dtb-$(CONFIG_TARGET_ZTE_ZX27913X) += zx279133-zte-g7715v5-uboot.dtb
+dtb-$(CONFIG_TARGET_ZTE_ZX27913X) += zx279133-zte-g7716v6-uboot.dtb
 dtb-$(CONFIG_TARGET_ZTE_ZX27913X) += zx279133-zte-g7606v6-uboot.dtb
 dtb-$(CONFIG_TARGET_ZTE_ZX27913X) += zx279133-zte-g7611v2-uboot.dtb
 dtb-$(CONFIG_TARGET_ZTE_ZX27913X) += zx279133-zte-g100s-17n3-uboot.dtb

@@ -10,6 +10,8 @@
 #include "g7615v2.h"
 #elif defined(CONFIG_ZWRT_BOARD_G7715V5)
 #include "g7715v5.h"
+#elif defined(CONFIG_ZWRT_BOARD_G7716V6)
+#include "g7716v6.h"
 #elif defined(CONFIG_ZWRT_BOARD_G7606V6)
 #include "g7606v6.h"
 #elif defined(CONFIG_ZWRT_BOARD_G7611V2)

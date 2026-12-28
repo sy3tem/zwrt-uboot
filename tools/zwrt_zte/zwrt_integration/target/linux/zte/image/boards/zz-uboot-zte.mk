@@ -11,6 +11,7 @@ endef
 $(eval $(call ZteAttachUbootPkg,zte_g7615av5,zte_g7615av5))
 $(eval $(call ZteAttachUbootPkg,zte_g7615v2,zte_g7615v2))
 $(eval $(call ZteAttachUbootPkg,zte_g7715v5,zte_g7715v5))
+$(eval $(call ZteAttachUbootPkg,zte_g7716v6,zte_g7716v6))
 $(eval $(call ZteAttachUbootPkg,zte_g7606v6,zte_g7606v6))
 $(eval $(call ZteAttachUbootPkg,zte_g7611v2,zte_g7611v2))
 $(eval $(call ZteAttachUbootPkg,zte_g100s-17n3,zte_g100s_17n3))

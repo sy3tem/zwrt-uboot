@@ -71,6 +71,22 @@ define U-Boot/zte_g7715v5_probe
   UBOOT_MKIMAGE_NAME:=ZWRT-2026.10-g7715v5-probe
   BUILD_DEVICES:=zte_g7715v5
 endef
+define U-Boot/zte_g7716v6
+  NAME:=ZTE ZXHN G7716V6 (ZX279133)
+  UBOOT_CONFIG:=zte_g7716v6
+  UBOOT_SHORT_SLUG:=g7716v6
+  UBOOT_SOC:=zx279133
+  UBOOT_MKIMAGE_NAME:=ZWRT-2026.10-g7716v6
+  BUILD_DEVICES:=zte_g7716v6
+endef
+define U-Boot/zte_g7716v6_probe
+  NAME:=ZTE ZXHN G7716V6 (ZX279133) [Per-Board PROBE-RO]
+  UBOOT_CONFIG:=zte_g7716v6_probe
+  UBOOT_SHORT_SLUG:=g7716v6-probe-ro
+  UBOOT_SOC:=zx279133
+  UBOOT_MKIMAGE_NAME:=ZWRT-2026.10-g7716v6-probe
+  BUILD_DEVICES:=zte_g7716v6
+endef
 define U-Boot/zte_g7606v6
   NAME:=ZTE ZXHN G7606V6 (ZX279133)
   UBOOT_CONFIG:=zte_g7606v6
@@ -559,6 +575,8 @@ UBOOT_TARGETS := \
 	zte_g7615v2_probe \
 	zte_g7715v5 \
 	zte_g7715v5_probe \
+	zte_g7716v6 \
+	zte_g7716v6_probe \
 	zte_g7606v6 \
 	zte_g7606v6_probe \
 	zte_g7611v2 \
