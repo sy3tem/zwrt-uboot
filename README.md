@@ -13,11 +13,12 @@
 1. **原厂 Stage-1 / Stage-2 一字节不动**
    - 安装器与 U-Boot 内置硬件级写栅栏，**严格禁止擦写 `[0x000000 .. Slot A)` 区域**。
    - 仅利用引导分区尾部原本全 `0xFF` 的剩余空间放置双备份 `.uimg`（Slot A + Slot B）和 `G76P`/`ZWPT` 零磨损配置池。
-2. **自动对齐四种中兴引导分区布局**
+2. **自动对齐五种中兴引导分区布局**
 
    | 布局 | 分区大小 | Slot A (256 KiB) | Slot B (256 KiB) | 配置池 (`G76P`/`ZWPT`) | 原厂 Env | 典型机型 |
    | --- | --- | --- | --- | --- | --- | --- |
    | `3m` | 3 MiB | `0x1c0000` | `0x220000` | `0x2a0000` (384 KiB) | `0x280000` (128 KiB) | G7615AV5 / G7615V2 / G7615 / F7615MV3 等 |
+   | `3m-mirror` | 3 MiB | `0x200000` | `0x240000` | `0x2a0000` (384 KiB) | `0x280000` (128 KiB) | ZTE ZXHN G7716V6（原厂在 0x140000/0x1a0000 保留镜像，只用 0x200000..0x280000） |
    | `3m-4k` | 3 MiB (4K/256K) | `0x1c0000` | `0x200000` | `0x2c0000` (256 KiB) | `0x280000` (256 KiB) | ZTE ZXHN G100（512 MiB 4K 页 / 256K 块 SPI-NAND） |
    | `2m-512k` | 2 MiB | `0x0e0000` | `0x120000` | `0x160000` (128 KiB) | `0x180000` (512 KiB) | Star SG350H 等（自动识别 512 KiB Env） |
    | `2m` | 2 MiB | `0x100000` | `0x140000` | `0x1a0000` (384 KiB) | `0x180000` (128 KiB) | 2 MiB + 128 KiB Env 机型 |
@@ -323,6 +324,7 @@ python3 tools/zwrt_zte/test_zwrt_uboot_host.py out/u-boot-zwrt-*.uimg
    | `phy_rst_release_only` | `1` / `0` | 设为 `1` 时若外置 PHY 已响应则仅释放复位不二次脉冲（如 `g7615.json`） |
    | `has_dts_tail_bbt` | `1` / `0` | 覆盖闪存尾部是否存在原厂 NAND BBT（尾部为 `GN25L95_datas` 光模块校准区时应为 `0`） |
    | `openwrt_device` | `"skyworth_sk-d849n-cu"` | 对齐 OpenWrt `target/linux/zte/image/boards/` 中的 `Device/<name>` 名称 |
+   | `installer_layout` | `"3m-mirror"` | 原厂 3 MiB boot 在 `0x140000`/`0x1a0000` 保留镜像、只有 `0x200000..0x280000` 空闲时使用；安装器与 U-Boot 自带双槽更新都改用 Slot A `0x200000` / Slot B `0x240000` |
 
 3. **执行一键生成**：
    ```bash
@@ -381,7 +383,7 @@ python3 tools/zwrt_zte/test_zwrt_uboot_host.py "out/u-boot-zwrt-${SLUG}.uimg"
 
 ---
 
-## 七、支持机型矩阵与验证状态说明（共 31 款 PON ONU + 2 款通用探针 = 64 个构建目标）
+## 七、支持机型矩阵与验证状态说明（共 33 款 PON ONU + 2 款通用探针 = 68 个构建目标）
 
 - **✅ 已实机完整验证（可直接使用单文件安装器 `--flash`）**：
   - `ZTE ZXHN G100`（`zte_g100`：`ZX279132` + 512 MiB 4K 页 / 256K 块 `HYF4GQ4UAACBE` SPI-NAND + `3m-4k` + `HD3SS3212` SerDes Mux `MDIO0 RTL8221B@1` 2.5G + 4×1G + `16M kernel + 469M ubi`）：单文件安装器 `zwrt-uboot-install-g100` 自动写入双槽、22B `bootzpon` 分发钩子与全套 Env（`ub_a`/`ub_b`/`o`/`bootdelay=3`），断电冷启直进二段、WebUI 双槽自更新、2.5G/1G 网络与 Linux 7.3.10 引导全通过。
@@ -392,8 +394,8 @@ python3 tools/zwrt_zte/test_zwrt_uboot_host.py "out/u-boot-zwrt-${SLUG}.uimg"
 
 - **🧪 已按同族硬件推演适配并通过编译/宿主仿真，待真机 TTL 内存首测反馈**：
   > **⚠️ 未经实机证实的机器请务必优先由有 TTL 串口的条件按「四、TTL 串口零风险测试教程」执行 `tftpboot 0x81000000` 纯内存测试（0 字节写 Flash）**，确认 Flash 识别、全网口/WebUI 与引导 Linux 均正常后再执行 `--flash`；若已刷入但无法进 Web，按 **「四.5」** 在原厂 U-Boot TTL 读取 `ub_orig_bootcmd` 即可秒级还原。
-  - **中兴 ZTE `ZX279133` `3m` 系列（12 款）**：
-    - `ZX279201` 架构：`zte_g7615v2`（G7615V2）、`zte_g7715v5`（G7715V5）、`zte_g7606v6`（G7606V6）、`zte_g7611v2`（G7611V2，4×片内千兆 `0x0a..0x0d`）、`zte_g100s_17n3`（G100S-17N3，512 MiB 4K 页 / 256K 块 + 独立 `u-boot-env`，默认锁死 `mtd1` 写操作仅开放 TTL 纯内存测试）
+  - **中兴 ZTE `ZX279133` `3m` 系列（13 款）**：
+    - `ZX279201` 架构：`zte_g7615v2`（G7615V2）、`zte_g7715v5`（G7715V5）、`zte_g7716v6`（G7716V6，1 GiB DDR / `3m-mirror`，目前仅真机确认 1G LAN3 上的 Failsafe 与 PSCI，2.5G 外置 PHY 和持久化待完成）、`zte_g7606v6`（G7606V6）、`zte_g7611v2`（G7611V2，4×片内千兆 `0x0a..0x0d`）、`zte_g100s_17n3`（G100S-17N3，512 MiB 4K 页 / 256K 块 + 独立 `u-boot-env`，默认锁死 `mtd1` 写操作仅开放 TTL 纯内存测试）
     - 直连 2.5G XMAC0 架构：`zte_f7005tv3`、`zte_f7015mv3`、`zte_f7015tv3`、`zte_f7015uv3b`、`zte_f7615mv3`、`zte_f7615tv3`（F7615TV3，暂未写面板 LED；RESET 键 `gpio0.0` 已映射）、`zte_f7615mv30`、`zte_f7615uv3b`
   - **星网锐捷 Star-net `ZX279133` `2m` 系列（2 款，运行时自动识别 `2m-512k`/`2m-128k` 原厂 Env + 双段 RO 空洞保护）**：
     - `zte_sg651h`（SG651H：SPI-NAND + `MDIO1 YT8821@5` 高有效复位 + `ubi-part0/1`）、`zte_sg659hz`（SG659HZ：SPI-NAND + `MDIO1 YT8821@5` C22/C45 低有效复位 + `ubiconcat0..2`）
