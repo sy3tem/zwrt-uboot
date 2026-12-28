@@ -22,7 +22,7 @@
 #define BOARD_MTD1_SIZE           0x00300000U
 #define BOARD_STOCK_ENV_SIZE      0x00020000U
 #define BOARD_NAND_PAGE_SIZE      2048U
-#define BOARD_EXT_PHY_MDIO_BUS    0x0U
+#define BOARD_EXT_PHY_MDIO_BUS    0x1U
 #define BOARD_EXT_PHY_ADDR        0x1U
 #define BOARD_HAS_EXT_LAN1        1
 #define BOARD_HAS_GE_PORT0        0

@@ -316,7 +316,7 @@
 		compatible = "zte,zx279201";
 		reg = <0>;
 		spi-max-frequency = <500000>;
-		phy-handle = <&rtl8221b>;
+		phy-handle = <&lan1_phy>;
 		gpio-controller;
 		#gpio-cells = <2>;
 		zte,miniolt-enable;
@@ -344,12 +344,12 @@
 				status = "disabled";
 			};
 
-			/* XMAC3: 2.5G RTL8226B/RTL8221B user port (lan1). */
+			/* XMAC3: 2.5G ZX279051 user port (lan1). */
 			zx201_lan: port@3 {
 				reg = <3>;
 				label = "lan1";
 				phy-mode = "2500base-x";
-				phy-handle = <&rtl8221b>;
+				phy-handle = <&lan1_phy>;
 			};
 		};
 	};
@@ -359,11 +359,6 @@
 	pinctrl-names = "default";
 	pinctrl-0 = <&mdio0_pins>;
 	status = "okay";
-
-	rtl8221b: ethernet-phy@1 {
-		compatible = "ethernet-phy-ieee802.3-c45";
-		reg = <1>;
-	};
 
 	phy11: ethernet-phy@b {
 		compatible = "ethernet-phy-ieee802.3-c22";
@@ -381,9 +376,22 @@
 	};
 };
 
+/* ZTE ZX279051 (PHY ID in MMD7.2 = 0x84b9) at MDIO1 address 1. */
+&mdio1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&mdio1_pins>;
+	status = "okay";
+
+	lan1_phy: ethernet-phy@1 {
+		compatible = "ethernet-phy-id0000.84b9",
+			     "ethernet-phy-ieee802.3-c45";
+		reg = <1>;
+	};
+};
+
 /*
  * XMAC0 links to ZX279201 over 10GBASE-R with 4-byte 0x0703 companion tagging
- * (UNI57 -> 2.5G RTL8221B exposed as lan1 via zte,companion-lan; eth0 stays
+ * (UNI57 -> 2.5G ZX279051 exposed as lan1 via zte,companion-lan; eth0 stays
  * the internal 10GBASE-R conduit). Direct GE ports match reversed panel
  * silkscreen: port@1=lan4, port@2=lan3, port@3=lan2.
  */

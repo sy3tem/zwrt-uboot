@@ -803,7 +803,7 @@
       ],
       "kconfig_sym": "ZWRT_BOARD_G7716V6",
       "dts_file": "zx279133-zte-g7716v6.dts",
-      "dts_sha256": "03ab381174b6996c755312154c55c57f43e5b42ffbc575133b0d8d0bae590d50",
+      "dts_sha256": "cc473c45d238eef08e25e3ed34a139f6062d93a2baa2f2d313df4a7d34bbf87c",
       "uboot_dts_stem": "zx279133-zte-g7716v6-uboot",
       "model": "ZTE ZXHN G7716V6",
       "compatibles": [
@@ -818,7 +818,7 @@
       "mtd1_size": 3145728,
       "stock_env_size": 131072,
       "nand_page_size": 2048,
-      "ext_phy_mdio_bus": 0,
+      "ext_phy_mdio_bus": 1,
       "ext_phy_addr": 1,
       "has_ext_lan1": 1,
       "has_ge_port0": 0,
