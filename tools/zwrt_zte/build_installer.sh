@@ -59,18 +59,18 @@ if [[ -z "$BOARD" ]]; then
 	BOARD="${base%.uimg}"
 fi
 
-if [[ -z "$SOC" || -z "$COMPAT" ]]; then
-	base_board="${BOARD%_probe}"
-	read_meta="$(python3 - "$UBOOT_ROOT" "$BOARD" "$base_board" <<'PYMETA'
+base_board="${BOARD%_probe}"
+read_meta="$(python3 - "$UBOOT_ROOT" "$BOARD" "$base_board" <<'PYMETA'
 import json, os, re, sys
 root, board, base = sys.argv[1:4]
-soc, compat = "", ""
+soc, compat, layout = "", "", ""
 man_p = os.path.join(root, "tools/zwrt_zte/zwrt_boards_manifest.json")
 if os.path.isfile(man_p):
     man = json.load(open(man_p, "r", encoding="utf-8"))
     for entry in man.get("boards", []) + man.get("generic_probe_targets", []):
         if entry.get("slug") in (board, base):
             soc = "zx279132" if entry.get("is_zx279132") else "zx279133"
+            layout = entry.get("installer_layout", "")
             cs = entry.get("compatibles") or []
             if cs and not entry.get("is_generic_probe"):
                 compat = cs[0]
@@ -83,21 +83,22 @@ if not soc and os.path.isfile(prof_p):
         soc = "zx279132" if int(m.group(1)) else "zx279133"
 if not soc:
     soc = "zx279132" if "132" in board else "zx279133"
-print(f"{soc}|{compat}")
+print(f"{soc}|{compat}|{layout}")
 PYMETA
 )"
-	[[ -z "$SOC" ]] && SOC="${read_meta%%|*}"
-	[[ -z "$COMPAT" ]] && COMPAT="${read_meta#*|}"
-fi
+IFS='|' read -r meta_soc meta_compat LAYOUT <<<"$read_meta"
+[[ -z "$SOC" ]] && SOC="$meta_soc"
+[[ -z "$COMPAT" ]] && COMPAT="$meta_compat"
+LAYOUT="${LAYOUT:-}"
 
 TMP_DIR="$(mktemp -d /tmp/zwrt_inst_build.XXXXXX)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 # Verify uImage header/CRC32 and generate zwrt_uimg_embedded.h
-python3 - "$UIMG_PATH" "$TMP_DIR/zwrt_uimg_embedded.h" "$BOARD" "$SOC" "$COMPAT" <<'PYEOF'
+python3 - "$UIMG_PATH" "$TMP_DIR/zwrt_uimg_embedded.h" "$BOARD" "$SOC" "$COMPAT" "$LAYOUT" <<'PYEOF'
 import hashlib, struct, sys, zlib
 
-uimg_path, hdr_path, board, soc, compat = sys.argv[1:6]
+uimg_path, hdr_path, board, soc, compat, layout = sys.argv[1:7]
 data = open(uimg_path, "rb").read()
 if len(data) < 64 or len(data) > 0x40000:
     raise SystemExit(f"Invalid uImage size {len(data)} B (must be 64..262144)")
@@ -122,6 +123,7 @@ with open(hdr_path, "w") as f:
     f.write(f'#define ZWRT_INST_BOARD "{board}"\n')
     f.write(f'#define ZWRT_INST_SOC "{soc}"\n')
     f.write(f'#define ZWRT_INST_COMPAT "{compat}"\n')
+    f.write(f'#define ZWRT_INST_LAYOUT "{layout}"\n')
     f.write(f'#define ZWRT_INST_UIMG_SHA256 "{sha}"\n')
     f.write(f"static const size_t g_embedded_uimg_len = {len(data)}U;\n")
     f.write("static const uint8_t g_embedded_uimg[] = {\n")

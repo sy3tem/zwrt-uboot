@@ -73,6 +73,32 @@ def run_tests(uimg_paths: list):
     meta3_re = st.inspect_factory_mtd1(out3)
     assert meta3_re["slot_region_state"] == "existing-chainload-slots"
 
+    # 1b. G7716V6 3 MiB mirrored-factory layout: 0x140000/0x1a0000 factory copies are
+    # preserved, both chainload slots move to the only free 0x200000..0x280000 window.
+    mirror_stock = bytearray(make_stock_mtd1(0x300000, b"133s", with_k1024=True, with_bootzpon=False))
+    for off in (0x140000, 0x160000, 0x180000, 0x1a0000, 0x1c0000, 0x1e0000):
+        mirror_stock[off:off + 4] = struct.pack(">I", 0xba67dfbd)
+    mirror_stock[0x180100:0x180110] = b"FACTORY_AUX_001!"
+    mirror_stock[0x1e0100:0x1e0110] = b"FACTORY_AUX_001!"
+    mirror_stock[0x280000:0x2a0000] = make_env([
+        ("baudrate", "115200"),
+        ("bootdelay", "0"),
+        ("bootcmd", "zxboot"),
+    ])
+    mirror_stock = bytes(mirror_stock)
+    out_m, meta_m, sa_m = st.stitch_mtd1(mirror_stock, uimg, "192.168.1.1")
+    assert meta_m["profile"]["name"] == "3m-mirror"
+    assert out_m[:0x200000] == mirror_stock[:0x200000], "mirror factory images were modified"
+    assert dict(meta_m["env_kv"])["bootcmd"] == "zxboot"  # original env in stock image
+    re_env = st.build_env_blob(meta_m["env_kv"], meta_m["env_size"], chain_vars=st.make_chainload_vars(meta_m["profile"]))
+    assert b"nand read 89200000 200000 40000\x00" in re_env
+    assert b"nand read 89200000 240000 40000\x00" in re_env
+    assert st.verify_slot_uimage(out_m[0x200000:0x240000]) == sa_m
+    assert st.verify_slot_uimage(out_m[0x240000:0x280000]) == sa_m
+    meta_m_re = st.inspect_factory_mtd1(out_m)
+    assert meta_m_re["profile"]["name"] == "3m-mirror"
+    assert meta_m_re["slot_region_state"] == "existing-chainload-slots"
+
     # 2. 2 MiB plaintext boot dump stitch (0x100000/0x140000 slots, 0x180000 env, 0x1a0000..0x200000 tail intact)
     stock2 = make_stock_mtd1(0x200000, b"raw2")
     out2, meta2, sa2 = st.stitch_mtd1(stock2, uimg, "192.168.1.1")
@@ -145,6 +171,7 @@ def run_tests(uimg_paths: list):
     sg_uimg = next((p for p in uimg_paths if os.path.basename(p) == "u-boot-zwrt-sg350h.uimg"), None)
     g2_uimg = next((p for p in uimg_paths if os.path.basename(p) == "u-boot-zwrt-g7615v2.uimg"), None)
     g1_uimg = next((p for p in uimg_paths if os.path.basename(p) == "u-boot-zwrt-g7615.uimg"), None)
+    mirror_uimg = next((p for p in uimg_paths if "g7716v6" in os.path.basename(p)), None)
     builder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_installer.sh")
 
     if sg_uimg and os.path.isfile(builder):
@@ -223,6 +250,41 @@ def run_tests(uimg_paths: list):
                 r_soc = subprocess.run([inst_g1, "--sim-file", f_orig, "--check"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 assert r_soc.returncode != 0, "installer failed to reject 132 payload on 133s dump"
             print("  [PASS] C single-binary installer host E2E tests (2m-512k/3m/G76P/uninstall/rollback/guards)")
+
+    if mirror_uimg and os.path.isfile(builder):
+        with tempfile.TemporaryDirectory(prefix="zwrt_inst_mirror_test_") as td:
+            inst_m = os.path.join(td, "inst-g7716v6")
+            subprocess.run([builder, "--host", "--board", "g7716v6", mirror_uimg, inst_m],
+                           check=True, stdout=subprocess.DEVNULL)
+            f_orig = os.path.join(td, "orig_mirror.bin")
+            f_out = os.path.join(td, "out_mirror.bin")
+            f_un = os.path.join(td, "un_mirror.bin")
+            f_rb = os.path.join(td, "rb_mirror.bin")
+            open(f_orig, "wb").write(mirror_stock)
+            subprocess.run([inst_m, "--sim-file", f_orig, "--check"], check=True, stdout=subprocess.DEVNULL)
+            subprocess.run([inst_m, "--sim-file", f_orig, "--flash", "--sim-out", f_out],
+                           check=True, stdout=subprocess.DEVNULL)
+            d = open(f_out, "rb").read()
+            assert d[:0x200000] == mirror_stock[:0x200000], "C installer modified factory mirror data"
+            sa = st.verify_slot_uimage(d[0x200000:0x240000])
+            sb = st.verify_slot_uimage(d[0x240000:0x280000])
+            assert sa == sb and sa["ip_str"] == "192.168.1.1"
+            m = st.inspect_factory_mtd1(d)
+            kv = dict(m["env_kv"])
+            assert m["profile"]["name"] == "3m-mirror"
+            assert kv["bootcmd"] == "run ub_boot;zxboot"
+            assert kv["ub_ra"] == "nand read 89200000 200000 40000"
+            assert kv["ub_rb"] == "nand read 89200000 240000 40000"
+            subprocess.run([inst_m, "--sim-file", f_out, "--uninstall", "--sim-out", f_un],
+                           check=True, stdout=subprocess.DEVNULL)
+            du = open(f_un, "rb").read()
+            assert du[:0x200000] == mirror_stock[:0x200000]
+            assert all(b == 0xff for b in du[0x200000:0x280000])
+            assert dict(st.inspect_factory_mtd1(du)["env_kv"])["bootcmd"] == "zxboot"
+            subprocess.run([inst_m, "--sim-file", f_out, "--rollback", f_orig, "--sim-out", f_rb],
+                           check=True, stdout=subprocess.DEVNULL)
+            assert open(f_rb, "rb").read()[:0x2a0000] == mirror_stock[:0x2a0000]
+            print("  [PASS] C single-binary installer 3m-mirror host E2E (factory mirror preserved, slots/env/uninstall/rollback)")
 
     print("ALL ZWRT U-BOOT HOST REGRESSION TESTS PASSED!")
 

@@ -6,7 +6,7 @@ for ZWRT ZTE ZX279133 (11 models) & ZX279132 (G7615 V1) Boards.
 
 Anti-Brick Fail-Closed Guarantees:
   1. Dynamically parses Stage-1 (@ 0x000010) and Stage-2 (@ 0x020010 / 0x040010)
-     '133s' / '132s' headers and verifies `stage2_end <= 0x1c0000` (SLOT_A_OFF).
+     '133s' / '132s' headers and verifies stage-2 never reaches the selected slot.
   2. Auto-discovers and verifies the exact Little-Endian CRC32 Stage-2 U-Boot
      environment partition (`0x280000` 128 KiB default, or detected 64K/128K/256K).
   3. Verifies `[0x1c0000 .. env_off)` is EITHER pure 0xFF (virgin factory mtd1)
@@ -61,6 +61,19 @@ MTD1_PROFILE_2M_512K = {
     "env_scan_min": 0x160000,
     "cfg_pool_off": 0x160000,
     "cfg_pool_size": 0x020000,
+}
+
+# G7716V6 keeps factory mirror images at 0x140000 and 0x1a0000; only
+# 0x200000..0x280000 is free for the two chainload slots.
+MTD1_PROFILE_3M_MIRROR = {
+    "name": "3m-mirror",
+    "slot_a": 0x200000,
+    "guard1": 0x240000,
+    "slot_b": 0x240000,
+    "guard2": 0x280000,
+    "env_scan_min": 0x280000,
+    "cfg_pool_off": 0x2a0000,
+    "cfg_pool_size": 0x060000,
 }
 
 # Stage-1 K*1024 partial-verify ARM64 instruction signature (from SOBS v1.0 audit)
@@ -155,6 +168,9 @@ def inspect_factory_mtd1(mtd1: bytes, force_size: str = None) -> dict:
 
     if prof["name"] == "2m" and env_sz == 0x80000 and env_off == 0x180000:
         prof = MTD1_PROFILE_2M_512K
+    elif (prof["name"] == "3m" and env_off == 0x280000 and env_sz == 0x20000
+          and mtd1[0x1c0000:0x1c0004] == b"\xba\x67\xdf\xbd"):
+        prof = MTD1_PROFILE_3M_MIRROR
 
     slot_a = prof["slot_a"]
     slot_b = prof["slot_b"]

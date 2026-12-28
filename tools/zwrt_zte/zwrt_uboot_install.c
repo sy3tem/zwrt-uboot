@@ -6,8 +6,10 @@
  * Clean-room GPL-2.0+ implementation. Zero runtime dependencies (static musl ELF):
  *   - Embeds the verified 256 KiB standalone ARM64 uImage at compile time.
  *   - Auto-discovers the boot/uboot MTD partition via /proc/mtd (no hardcoded mtd1).
- *   - Auto-aligns all 4 ZTE boot partition layouts:
+ *   - Auto-aligns all 5 ZTE boot partition layouts:
  *       * 3m      (3 MiB: Slot A 0x1c0000, Slot B 0x220000, Env 0x280000 128K, Cfg 0x2a0000)
+ *       * 3m-mirror (G7716V6: factory images through 0x200000, Slot A 0x200000,
+ *                  Slot B 0x240000, Env 0x280000 128K, Cfg 0x2a0000)
  *       * 3m-4k   (3 MiB 4K/256K: Slot A 0x1c0000, Slot B 0x200000, Env 0x280000 256K, Cfg 0x2c0000)
  *       * 2m-512k (2 MiB: Slot A 0x0e0000, Slot B 0x120000, Cfg 0x160000 128K, Env 0x180000 512K)
  *       * 2m      (2 MiB: Slot A 0x100000, Slot B 0x140000, Env 0x180000 128K, Cfg 0x1a0000)
@@ -50,6 +52,10 @@
 #endif
 
 #include "zwrt_uimg_embedded.h"
+
+#ifndef ZWRT_INST_LAYOUT
+#define ZWRT_INST_LAYOUT ""
+#endif
 
 #ifndef MTD_WRITEABLE
 #define MTD_WRITEABLE 0x400
@@ -111,6 +117,23 @@ static const struct layout_profile PROF_3M_4K = {
 	.env_scan_min = 0x240000U,
 	.cfg_pool_off = 0x2c0000U,
 	.cfg_pool_size = 0x040000U,
+};
+
+/* G7716V6 keeps a second pair of factory U-Boot images at 0x140000 and
+ * 0x1a0000.  The only contiguous unused 512 KiB window before the stock
+ * environment at 0x280000 is 0x200000..0x280000, so both chainload slots
+ * must live there; the normal 3m layout would overwrite factory data at
+ * 0x1c0000 and is rejected by the foreign-data guard. */
+static const struct layout_profile PROF_3M_MIRROR = {
+	.name = "3m-mirror",
+	.part_size = 0x300000U,
+	.slot_a = 0x200000U,
+	.guard1 = 0x240000U,
+	.slot_b = 0x240000U,
+	.guard2 = 0x280000U,
+	.env_scan_min = 0x280000U,
+	.cfg_pool_off = 0x2a0000U,
+	.cfg_pool_size = 0x060000U,
 };
 
 static const struct layout_profile PROF_2M = {
@@ -1063,7 +1086,19 @@ static int audit_boot_image(const uint8_t *img, uint32_t img_size,
 	memset(a, 0, sizeof(*a));
 	a->img_size = img_size;
 
-	if (img_size == 0x300000U) {
+	if (ZWRT_INST_LAYOUT[0] != '\0') {
+		if (strcmp(ZWRT_INST_LAYOUT, "3m-mirror") != 0) {
+			fprintf(stderr, "FAIL-CLOSED: Unknown installer layout '%s'\n",
+				ZWRT_INST_LAYOUT);
+			return -EINVAL;
+		}
+		if (img_size != 0x300000U) {
+			fprintf(stderr, "FAIL-CLOSED: Layout '3m-mirror' requires a 3 MiB boot partition, got 0x%x\n",
+				img_size);
+			return -EINVAL;
+		}
+		a->prof = &PROF_3M_MIRROR;
+	} else if (img_size == 0x300000U) {
 		a->prof = &PROF_3M;
 	} else if (img_size == 0x200000U) {
 		a->prof = &PROF_2M;

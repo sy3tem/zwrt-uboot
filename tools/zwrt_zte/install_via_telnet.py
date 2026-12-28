@@ -505,17 +505,21 @@ def main():
             meta = stitcher.inspect_factory_mtd1(live_mtd1)
             res = stitcher.stitch_mtd1(live_mtd1, uimg_bytes, args.ip)
             stitched = bytes(res[0] if isinstance(res, tuple) else res)
+            prof = meta["profile"]
+            slot_a, guard1 = prof["slot_a"], prof["guard1"]
+            slot_b, guard2 = prof["slot_b"], prof["guard2"]
             stitched_sha = sha256_bytes(stitched)
             stitched_out = os.path.join(bdir, f"{ub['dev']}_stitched_{os.path.basename(args.uimg)}.bin")
             open(stitched_out, "wb").write(stitched)
             print(
-                f"      [AUDIT PASS] Stage1={meta['s1_magic']} Stage2_end=0x{meta['s2_end']:06x} (<=0x1c0000) "
+                f"      [AUDIT PASS] layout={prof['name']} Stage1={meta['s1_magic']} "
+                f"Stage2_end=0x{meta['s2_end']:06x} (<=0x{slot_a:06x}) "
                 f"Env=0x{meta['env_off']:06x} Stitched={stitched_sha}"
             )
 
             env_off = meta["env_off"]
             env_end = env_off + meta["env_size"]
-            check_remote_mtd_writable_and_badblocks(tn, ub["dev"], stitcher.SLOT_A_OFF, env_end)
+            check_remote_mtd_writable_and_badblocks(tn, ub["dev"], slot_a, env_end)
 
             if not args.apply:
                 print(f"[4/5] DRY-RUN complete (0 Flash writes). Stitched image saved at:\n      {stitched_out}")
@@ -524,20 +528,20 @@ def main():
 
             print(
                 f"[4/5] Executing 3-Step Atomic Canary Flash on /dev/{ub['dev']} "
-                "(Factory Stage-1/2 [0x000000..0x1c0000) untouched!)..."
+                f"(Factory prefix [0x000000..0x{slot_a:06x}) untouched!)..."
             )
-            slot_b_blob = stitched[stitcher.SLOT_B_OFF : stitcher.GUARD_2_OFF]
-            slot_a_blob = stitched[stitcher.SLOT_A_OFF : stitcher.GUARD_1_OFF]
+            slot_b_blob = stitched[slot_b:guard2]
+            slot_a_blob = stitched[slot_a:guard1]
             env_blob    = stitched[env_off : env_end]
 
             # 1. Canary Slot B first -> 2. Primary Slot A second -> 3. Stage-2 Env last
-            atomic_flash_and_verify_slice(tn, xfer, ub["dev"], stitcher.SLOT_B_OFF, slot_b_blob, "slot_b")
-            atomic_flash_and_verify_slice(tn, xfer, ub["dev"], stitcher.SLOT_A_OFF, slot_a_blob, "slot_a")
+            atomic_flash_and_verify_slice(tn, xfer, ub["dev"], slot_b, slot_b_blob, "slot_b")
+            atomic_flash_and_verify_slice(tn, xfer, ub["dev"], slot_a, slot_a_blob, "slot_a")
             atomic_flash_and_verify_slice(tn, xfer, ub["dev"], env_off, env_blob, "stage2_env")
 
             for g_off, g_end, glbl in (
-                (stitcher.GUARD_1_OFF, stitcher.SLOT_B_OFF, "guard1"),
-                (stitcher.GUARD_2_OFF, env_off, "guard2"),
+                (guard1, slot_b, "guard1"),
+                (guard2, env_off, "guard2"),
             ):
                 if live_mtd1[g_off:g_end] != (b"\xff" * (g_end - g_off)):
                     atomic_flash_and_verify_slice(

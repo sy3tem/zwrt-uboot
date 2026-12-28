@@ -195,6 +195,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-g7615av5-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -452,6 +453,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-g7615v2-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -719,6 +721,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-g7715v5-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -979,6 +982,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-g7716v6-dts",
+      "installer_layout": "3m-mirror",
       "user_parts": [
         {
           "name": "kernel",
@@ -1241,6 +1245,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-g7606v6-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -1491,6 +1496,7 @@
       "bootmeta_off": 73400320,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-g7611v2-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -1715,6 +1721,7 @@
       "bootmeta_off": 45088768,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-g100s_17n3-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -1968,6 +1975,7 @@
       "bootmeta_off": 23068672,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-f7005mv3-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -2173,6 +2181,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-f7005tv3-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -2392,6 +2401,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-f7015mv3-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -2611,6 +2621,7 @@
       "bootmeta_off": 25165824,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-f7015tv3-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -2803,6 +2814,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-f7015uv3b-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -3060,6 +3072,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-f7615mv3-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -3241,6 +3254,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-f7615tv3-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -3511,6 +3525,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-f7615mv30-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -3713,6 +3728,7 @@
       "bootmeta_off": 39845888,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-f7615uv3b-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -3937,6 +3953,7 @@
       "bootmeta_off": 68157440,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-sg350h-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -4175,6 +4192,7 @@
       "bootmeta_off": 13631488,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-sg651h-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -4439,6 +4457,7 @@
       "bootmeta_off": 7340032,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-sg659hz-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -4723,6 +4742,7 @@
       "bootmeta_off": 68157440,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-fxm6000-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -4996,6 +5016,7 @@
       "bootmeta_off": 68157440,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-dcmg150-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -5233,6 +5254,7 @@
       "bootmeta_off": 68157440,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-hx5_9salite-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -5475,6 +5497,7 @@
       "bootmeta_off": 24117248,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-d849n_cu-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -5709,6 +5732,7 @@
       "bootmeta_off": 24117248,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-sk_d840l-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -5925,6 +5949,7 @@
       "bootmeta_off": 68157440,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-sk_d840n-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -6176,6 +6201,7 @@
       "bootmeta_off": 34603008,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-sk_d841n-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -6439,6 +6465,7 @@
       "bootmeta_off": 68157440,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-sk_d847n-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -6715,6 +6742,7 @@
       "bootmeta_off": 68157440,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-sk_d849l-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -6999,6 +7027,7 @@
       "bootmeta_off": 2752512,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-g7615-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -7263,6 +7292,7 @@
       "bootmeta_off": 2752512,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-g7615a-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -7547,6 +7577,7 @@
       "bootmeta_off": 2752512,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-cmdc_hx5_fm1pro-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -7831,6 +7862,7 @@
       "bootmeta_off": 2752512,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-zte_hx5_fm1pro-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",
@@ -8041,6 +8073,7 @@
       "bootmeta_off": 2883584,
       "has_dedicated_bootmeta": 0,
       "layout_name": "zwrt-g100-dts",
+      "installer_layout": "",
       "user_parts": [
         {
           "name": "kernel",

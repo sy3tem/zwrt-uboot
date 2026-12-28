@@ -275,6 +275,9 @@ def parse_one_board(dts_path: str, include_dirs: list, colliding_models: set, ov
                     secmon_start = r_lo
     if "secmon_start" in ovr:
         secmon_start = int(str(ovr["secmon_start"]), 0)
+    installer_layout = str(ovr.get("installer_layout", ""))
+    if installer_layout not in ("", "3m-mirror"):
+        raise SystemExit(f"unsupported installer_layout {installer_layout!r} in override for {fn}")
 
     soc = root["children"]["soc"]
     bds = find_nodes_by_compat(root, "zx-board")
@@ -690,6 +693,7 @@ def parse_one_board(dts_path: str, include_dirs: list, colliding_models: set, ov
         "bootmeta_off": bootmeta_off,
         "has_dedicated_bootmeta": has_dedicated_bootmeta,
         "layout_name": f"zwrt-{slug}-dts",
+        "installer_layout": installer_layout,
         "user_parts": user_parts,
         "ro_parts": ro_parts_list,
     }
