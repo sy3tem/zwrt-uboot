@@ -392,10 +392,12 @@ python3 tools/zwrt_zte/test_zwrt_uboot_host.py "out/u-boot-zwrt-${SLUG}.uimg"
   - `Star SG350H`（`zte_sg350h`：`ZX279133` + 256 MiB Kioxia Denali 并行 NAND + `2m-512k` + `MDIO1 GPY211C@7` 2.5G + 3×1G + `mtd-concat`）：单文件安装器刷写、`Reset` 键 / TTL 串口打断、2.5G LAN1 与千兆 LAN2~4 全通、`zwrtip`/WebUI 双槽更新持久化、PSCI Stage-2 捕获与正常引导 Linux 全通过。
   - `Skyworth SK-D849L`（`zte_sk_d849l`：`ZX279133` + 256 MiB `W25N02KVZEIR` SPI-NAND + `2m` + **4× 内部 GE PHY `0x0a..0x0d`（MDIO0），无 2.5G 外置 PHY**，`has_ext_lan1=0` / `has_ge_port0=1` / `gephy_led_polar_inv=1`，12 路 GPIO LED，reset(IO0) + WPS(IO23) 键）：单文件安装器双槽刷写（原厂 S1/S2 不动）、冷启内置 GE 网口通信、Web/Telnet 与链式引导原厂 4.19.136 Linux（自动启用 `zxic,zx-spifc` 挂载 15 个动态分区）全通过。
 
+  - `ZTE ZXHN G7716V6`（`zte_g7716v6`：`ZX279133` + 1 GiB DDR + `3m-mirror` 双槽（Slot A `0x200000` / Slot B `0x240000`）+ `ZX279201` + `MDIO1@1` ZX279051 2.5G + 3×1G + QCN9224 Wi-Fi 7）：单文件安装器刷写与 100% 回读、Failsafe、RAM 及持久化 ZWRT 7.3.10 启动全部通过；Linux 下 ZX279051 自动绑定，1G LAN3 管理、1 GiB 内存、8 个 MTD 分区验证通过。2.5G 铜口实际链路与 FTTR 下挂子机因现场未接对应设备，未做物理连接验证。
+
 - **🧪 已按同族硬件推演适配并通过编译/宿主仿真，待真机 TTL 内存首测反馈**：
   > **⚠️ 未经实机证实的机器请务必优先由有 TTL 串口的条件按「四、TTL 串口零风险测试教程」执行 `tftpboot 0x81000000` 纯内存测试（0 字节写 Flash）**，确认 Flash 识别、全网口/WebUI 与引导 Linux 均正常后再执行 `--flash`；若已刷入但无法进 Web，按 **「四.5」** 在原厂 U-Boot TTL 读取 `ub_orig_bootcmd` 即可秒级还原。
   - **中兴 ZTE `ZX279133` `3m` 系列（13 款）**：
-    - `ZX279201` 架构：`zte_g7615v2`（G7615V2）、`zte_g7715v5`（G7715V5）、`zte_g7716v6`（G7716V6，1 GiB DDR / `3m-mirror`，目前仅真机确认 1G LAN3 上的 Failsafe 与 PSCI，2.5G 外置 PHY 和持久化待完成）、`zte_g7606v6`（G7606V6）、`zte_g7611v2`（G7611V2，4×片内千兆 `0x0a..0x0d`）、`zte_g100s_17n3`（G100S-17N3，512 MiB 4K 页 / 256K 块 + 独立 `u-boot-env`，默认锁死 `mtd1` 写操作仅开放 TTL 纯内存测试）
+    - `ZX279201` 架构：`zte_g7615v2`（G7615V2）、`zte_g7715v5`（G7715V5）、`zte_g7606v6`（G7606V6）、`zte_g7611v2`（G7611V2，4×片内千兆 `0x0a..0x0d`）、`zte_g100s_17n3`（G100S-17N3，512 MiB 4K 页 / 256K 块 + 独立 `u-boot-env`，默认锁死 `mtd1` 写操作仅开放 TTL 纯内存测试）
     - 直连 2.5G XMAC0 架构：`zte_f7005tv3`、`zte_f7015mv3`、`zte_f7015tv3`、`zte_f7015uv3b`、`zte_f7615mv3`、`zte_f7615tv3`（F7615TV3，暂未写面板 LED；RESET 键 `gpio0.0` 已映射）、`zte_f7615mv30`、`zte_f7615uv3b`
   - **星网锐捷 Star-net `ZX279133` `2m` 系列（2 款，运行时自动识别 `2m-512k`/`2m-128k` 原厂 Env + 双段 RO 空洞保护）**：
     - `zte_sg651h`（SG651H：SPI-NAND + `MDIO1 YT8821@5` 高有效复位 + `ubi-part0/1`）、`zte_sg659hz`（SG659HZ：SPI-NAND + `MDIO1 YT8821@5` C22/C45 低有效复位 + `ubiconcat0..2`）
