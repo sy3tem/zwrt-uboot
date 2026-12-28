@@ -181,6 +181,11 @@ def classify_led_role(token: str) -> int:
         return 11
     if "lan4" in t:
         return 12
+    # A red power/failsafe LED does not share the green power role: setting
+    # ZX_LED_POWER must not light both lamps.  Keep it addressable by name
+    # (role -1) for early default-state handling only.
+    if "power" in t and "red" in t:
+        return -1
     if "power" in t or "pwr" in t:
         return 0
     if "pon" in t:

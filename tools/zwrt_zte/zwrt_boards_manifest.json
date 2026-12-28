@@ -803,7 +803,7 @@
       ],
       "kconfig_sym": "ZWRT_BOARD_G7716V6",
       "dts_file": "zx279133-zte-g7716v6.dts",
-      "dts_sha256": "cc473c45d238eef08e25e3ed34a139f6062d93a2baa2f2d313df4a7d34bbf87c",
+      "dts_sha256": "b981efee45807bfb7d17aba8bdf3d1068f08737ffcaa46b5133a8bde0b060114",
       "uboot_dts_stem": "zx279133-zte-g7716v6-uboot",
       "model": "ZTE ZXHN G7716V6",
       "compatibles": [
@@ -882,6 +882,13 @@
           "role": 0
         },
         {
+          "name": "power-red",
+          "gpio": 27,
+          "active_low": 1,
+          "default_on": 0,
+          "role": -1
+        },
+        {
           "name": "pon",
           "gpio": 48,
           "active_low": 1,
@@ -890,7 +897,7 @@
         },
         {
           "name": "los",
-          "gpio": 27,
+          "gpio": 0,
           "active_low": 1,
           "default_on": 0,
           "role": 2
@@ -938,6 +945,13 @@
           "role": 7
         },
         {
+          "name": "nas",
+          "gpio": 23,
+          "active_low": 1,
+          "default_on": 0,
+          "role": -1
+        },
+        {
           "name": "lan1",
           "gpio": 66,
           "active_low": 1,
@@ -946,7 +960,7 @@
         },
         {
           "name": "lan2",
-          "gpio": 69,
+          "gpio": 67,
           "active_low": 1,
           "default_on": 0,
           "role": 10
@@ -960,7 +974,7 @@
         },
         {
           "name": "lan4",
-          "gpio": 67,
+          "gpio": 69,
           "active_low": 1,
           "default_on": 0,
           "role": 12

@@ -154,6 +154,13 @@
 			default-state = "on";
 		};
 
+		led_power_red: led-power-red {
+			color = <LED_COLOR_ID_RED>;
+			function = LED_FUNCTION_POWER;
+			gpios = <&gpio1 11 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+
 		led-pon {
 			color = <LED_COLOR_ID_GREEN>;
 			function = "pon";
@@ -164,7 +171,7 @@
 		led-los {
 			color = <LED_COLOR_ID_RED>;
 			function = "los";
-			gpios = <&gpio1 11 GPIO_ACTIVE_LOW>;
+			gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;
 			default-state = "off";
 		};
 
@@ -213,6 +220,13 @@
 			default-state = "off";
 		};
 
+		led-nas {
+			color = <LED_COLOR_ID_GREEN>;
+			function = "nas";
+			gpios = <&gpio1 7 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+
 		led-lan1 {
 			color = <LED_COLOR_ID_GREEN>;
 			function = "lan1";
@@ -223,7 +237,7 @@
 		led-lan2 {
 			color = <LED_COLOR_ID_GREEN>;
 			function = "lan2";
-			gpios = <&gpio4 5 GPIO_ACTIVE_LOW>;
+			gpios = <&gpio4 3 GPIO_ACTIVE_LOW>;
 			default-state = "off";
 		};
 
@@ -237,7 +251,7 @@
 		led-lan4 {
 			color = <LED_COLOR_ID_GREEN>;
 			function = "lan4";
-			gpios = <&gpio4 3 GPIO_ACTIVE_LOW>;
+			gpios = <&gpio4 5 GPIO_ACTIVE_LOW>;
 			default-state = "off";
 		};
 	};

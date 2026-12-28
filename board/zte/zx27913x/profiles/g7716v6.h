@@ -71,8 +71,8 @@
 #define BOARD_SR_ROLE_BITS        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
 #define BOARD_SR_NAMED_COUNT      0U
 #define BOARD_SR_NAMED_ITEMS      { "", 0, -1 }
-#define BOARD_GPIO_LED_COUNT      13U
-#define BOARD_GPIO_LED_ITEMS      { "power", 26U, 1U, 1U, 0 }, { "pon", 48U, 1U, 0U, 1 }, { "los", 27U, 1U, 0U, 2 }, { "net", 28U, 1U, 0U, 3 }, { "fttr", 53U, 1U, 0U, 8 }, { "wlan", 6U, 1U, 0U, 4 }, { "wps", 50U, 1U, 0U, 5 }, { "usb", 47U, 1U, 0U, 6 }, { "phone", 22U, 1U, 0U, 7 }, { "lan1", 66U, 1U, 0U, 9 }, { "lan2", 69U, 1U, 0U, 10 }, { "lan3", 68U, 1U, 0U, 11 }, { "lan4", 67U, 1U, 0U, 12 }
+#define BOARD_GPIO_LED_COUNT      15U
+#define BOARD_GPIO_LED_ITEMS      { "power", 26U, 1U, 1U, 0 }, { "power-red", 27U, 1U, 0U, -1 }, { "pon", 48U, 1U, 0U, 1 }, { "los", 0U, 1U, 0U, 2 }, { "net", 28U, 1U, 0U, 3 }, { "fttr", 53U, 1U, 0U, 8 }, { "wlan", 6U, 1U, 0U, 4 }, { "wps", 50U, 1U, 0U, 5 }, { "usb", 47U, 1U, 0U, 6 }, { "phone", 22U, 1U, 0U, 7 }, { "nas", 23U, 1U, 0U, -1 }, { "lan1", 66U, 1U, 0U, 9 }, { "lan2", 67U, 1U, 0U, 10 }, { "lan3", 68U, 1U, 0U, 11 }, { "lan4", 69U, 1U, 0U, 12 }
 #define BOARD_KEY_COUNT           0U
 #define BOARD_KEY_ITEMS           { "", 0, 1 }
 #define BOARD_USER_PART_COUNT     2U
