@@ -2696,13 +2696,14 @@ static noinline void handle_http_request(struct tcp_slot *s, const char *method,
 			http_json_err(s, 500, "boot read err");
 			return;
 		}
+		const u32 slot_span = UBOOT_STOCK_ENV_OFF - UBOOT_SLOT_A_OFF;
 		zwrt_sha256_to_hex(scratch, 0x00280000U, sha_boot);
 		ms1 = get_timer(t0);
-		zwrt_sha256_to_hex(scratch + UBOOT_SLOT_A_OFF, 0x000c0000U, sha_slot);
+		zwrt_sha256_to_hex(scratch + UBOOT_SLOT_A_OFF, slot_span, sha_slot);
 		http_json_okf(s, "{\"ok\":true,\"mode\":\"fenced-" BOARD_SLUG "\","
 			      "\"boot_2_5m\":{\"off\":\"0x00000000\",\"size\":2621440,\"ms\":%lu,\"sha256\":\"%s\"},"
-			      "\"uboot_slots_768k\":{\"off\":\"0x001c0000\",\"size\":786432,\"sha256\":\"%s\"}}\n",
-			      ms1, sha_boot, sha_slot);
+			      "\"uboot_slots_%uk\":{\"off\":\"0x%08x\",\"size\":%u,\"sha256\":\"%s\"}}\n",
+			      ms1, sha_boot, slot_span / 1024U, UBOOT_SLOT_A_OFF, slot_span, sha_slot);
 		return;
 	}
 

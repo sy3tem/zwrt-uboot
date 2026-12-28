@@ -87,20 +87,35 @@ bool zx_mtd1_layout_verified(void);
 #define ZWRT_CFG_POOL_SIZE       zx_mtd1_cfg_pool_size()
 #elif BOARD_NAND_PAGE_SIZE == 4096U
 /* 3 MiB u-boot partition on 4 KiB-page / 256 KiB-PEB SPI-NAND (e.g. G100):
- * PEB 7 (0x1c0000) Slot A, PEB 8 (0x200000) Slot B, PEB 10 (0x280000) 256K stock Env,
- * PEB 11 (0x2c0000) 256K cfg pool — strictly 256 KiB aligned and disjoint from Env.
+ * Default Slot A @ 0x1c0000, Slot B @ 0x200000, Env @ 0x280000 (256K),
+ * cfg pool @ 0x2c0000; profile macros may override the two slot bases.
  */
-#define UBOOT_SLOT_A_OFF         0x001c0000U
-#define UBOOT_SLOT_B_OFF         0x00200000U
+#ifndef BOARD_UBOOT_SLOT_A_OFF
+#define BOARD_UBOOT_SLOT_A_OFF   0x001c0000U
+#endif
+#ifndef BOARD_UBOOT_SLOT_B_OFF
+#define BOARD_UBOOT_SLOT_B_OFF   0x00200000U
+#endif
+#define UBOOT_SLOT_A_OFF         BOARD_UBOOT_SLOT_A_OFF
+#define UBOOT_SLOT_B_OFF         BOARD_UBOOT_SLOT_B_OFF
 #define UBOOT_SLOT_SIZE          0x00040000U
 #define UBOOT_STOCK_ENV_OFF      0x00280000U
 #define UBOOT_STOCK_ENV_SIZE     0x00040000U
 #define ZWRT_CFG_POOL_OFF        0x002c0000U
 #define ZWRT_CFG_POOL_SIZE       0x00040000U
 #else
-/* 3 MiB u-boot partition tail dual-slot + 3-block zero-wear cfg pool (SOBS v1.0) */
-#define UBOOT_SLOT_A_OFF         0x001c0000U
-#define UBOOT_SLOT_B_OFF         0x00220000U
+/* 3 MiB u-boot partition tail dual-slot + 3-block zero-wear cfg pool (SOBS v1.0).
+ * G7716V6 keeps factory mirror copies through 0x200000 and moves both slots
+ * into the only free 512 KiB window (0x200000/0x240000); override via profile.
+ */
+#ifndef BOARD_UBOOT_SLOT_A_OFF
+#define BOARD_UBOOT_SLOT_A_OFF   0x001c0000U
+#endif
+#ifndef BOARD_UBOOT_SLOT_B_OFF
+#define BOARD_UBOOT_SLOT_B_OFF   0x00220000U
+#endif
+#define UBOOT_SLOT_A_OFF         BOARD_UBOOT_SLOT_A_OFF
+#define UBOOT_SLOT_B_OFF         BOARD_UBOOT_SLOT_B_OFF
 #define UBOOT_SLOT_SIZE          0x00040000U
 #define UBOOT_STOCK_ENV_OFF      0x00280000U
 #define UBOOT_STOCK_ENV_SIZE     0x00020000U

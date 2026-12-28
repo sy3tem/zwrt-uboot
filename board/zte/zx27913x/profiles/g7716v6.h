@@ -17,6 +17,8 @@
 #define BOARD_DTS_SOURCE          "zx279133-zte-g7716v6.dts"
 #define BOARD_LAYOUT_NAME         "zwrt-g7716v6-dts"
 #define BOARD_IS_ZX279132         0
+#define BOARD_UBOOT_SLOT_A_OFF     0x00200000U
+#define BOARD_UBOOT_SLOT_B_OFF     0x00240000U
 #define BOARD_MTD1_SIZE           0x00300000U
 #define BOARD_STOCK_ENV_SIZE      0x00020000U
 #define BOARD_NAND_PAGE_SIZE      2048U

@@ -1066,6 +1066,14 @@ def emit_one_profile_header(b: dict) -> str:
         f'#define BOARD_DTS_SOURCE          "{b["dts_file"]}"',
         f'#define BOARD_LAYOUT_NAME         "{b["layout_name"]}"',
         f'#define BOARD_IS_ZX279132         {b["is_zx279132"]}',
+        *(
+            [
+                "#define BOARD_UBOOT_SLOT_A_OFF     0x00200000U",
+                "#define BOARD_UBOOT_SLOT_B_OFF     0x00240000U",
+            ]
+            if b.get("installer_layout") == "3m-mirror"
+            else []
+        ),
         f'#define BOARD_MTD1_SIZE           0x{b["mtd1_size"]:08x}U',
         f'#define BOARD_STOCK_ENV_SIZE      0x{b["stock_env_size"]:08x}U',
         f'#define BOARD_NAND_PAGE_SIZE      {b["nand_page_size"]}U',
